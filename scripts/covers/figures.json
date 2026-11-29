@@ -4102,5 +4102,79 @@
         }
       ]
     }
+  ],
+  "build-once-connect-everything-digital-health-architecture": [
+    {
+      "after": "Think of a city.",
+      "type": "compare",
+      "kicker": "The city plan",
+      "title": "A plan every system connects to",
+      "left": {
+        "head": "Without a plan",
+        "items": [
+          "Every project digs its own well",
+          "Every connection is built by hand",
+          "The same clinic has five names",
+          "Health workers retype the same data"
+        ]
+      },
+      "right": {
+        "head": "With a plan",
+        "items": [
+          "New systems plug into what exists",
+          "Systems connect once, through one road",
+          "Everyone uses the same master lists",
+          "Data is entered once and shared"
+        ]
+      }
+    },
+    {
+      "after": "Architecture can sound like a job for engineers alone.",
+      "type": "points",
+      "kicker": "Four building blocks",
+      "title": "What lets health systems connect",
+      "items": [
+        {
+          "icon": "learn",
+          "head": "A shared language",
+          "text": "Standards such as HL7 FHIR, so systems understand each other."
+        },
+        {
+          "icon": "layers",
+          "head": "Shared lists",
+          "text": "One list of facilities, health workers and patient IDs."
+        },
+        {
+          "icon": "network",
+          "head": "A shared road",
+          "text": "One exchange point that every system connects to once."
+        },
+        {
+          "icon": "handshake",
+          "head": "Shared parts",
+          "text": "Reuse open tools and systems the country already runs."
+        }
+      ]
+    },
+    {
+      "after": "You do not need a new system to improve your architecture.",
+      "type": "steps",
+      "kicker": "Start this month",
+      "title": "Three steps that need no new system",
+      "steps": [
+        {
+          "head": "Map what you have",
+          "text": "List every system, who funds it and what it connects to."
+        },
+        {
+          "head": "Fix one master list",
+          "text": "Start with the facility list: small, and everyone needs it."
+        },
+        {
+          "head": "Make standards a condition",
+          "text": "Add architecture checks to the approval checklist."
+        }
+      ]
+    }
   ]
 }

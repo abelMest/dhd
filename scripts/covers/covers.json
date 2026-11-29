@@ -628,5 +628,14 @@
       "AI for health",
       "Funding"
     ]
+  },
+  "build-once-connect-everything-digital-health-architecture": {
+    "icon": "network",
+    "labels": [
+      "A shared language",
+      "Shared lists",
+      "A shared road",
+      "Shared parts"
+    ]
   }
 }
