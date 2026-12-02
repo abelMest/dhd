@@ -4176,5 +4176,77 @@
         }
       ]
     }
+  ],
+  "which-digital-health-framework-do-you-need": [
+    {
+      "after": "Only 7 of the 18 come with tools",
+      "type": "stat",
+      "kicker": "Ready to use",
+      "title": "Most frameworks give direction, not tools",
+      "value": "39%",
+      "label": "of frameworks (7 of 18) come with tools you can use at once.",
+      "bars": [
+        {
+          "label": "Usable tools",
+          "value": 39
+        },
+        {
+          "label": "Partly or not yet",
+          "value": 28
+        },
+        {
+          "label": "None",
+          "value": 33
+        }
+      ],
+      "source": "Share of the 18 frameworks in this assessment, November 2026."
+    },
+    {
+      "after": "The frameworks do not compete.",
+      "type": "steps",
+      "kicker": "The framework map",
+      "title": "Each framework does one job",
+      "steps": [
+        {
+          "head": "Set direction",
+          "text": "WHO Global Strategy; Africa CDC strategies."
+        },
+        {
+          "head": "Plan and cost",
+          "text": "eHealth Strategy Toolkit; Investment Guide."
+        },
+        {
+          "head": "Rules and parts",
+          "text": "Model Law, Malabo; SMART, OpenHIE."
+        },
+        {
+          "head": "Measure",
+          "text": "Global Digital Health Monitor; SOCI Toolkit."
+        }
+      ]
+    },
+    {
+      "after": "No framework on this list tells",
+      "type": "points",
+      "kicker": "What is missing",
+      "title": "Three gaps no framework fills yet",
+      "items": [
+        {
+          "icon": "ai",
+          "head": "Approving AI tools",
+          "text": "No African process to check an AI tool before it reaches patients."
+        },
+        {
+          "icon": "learn",
+          "head": "An old toolkit",
+          "text": "The most used planning toolkit dates from 2012."
+        },
+        {
+          "icon": "dashboard",
+          "head": "Tracking use",
+          "text": "Few frameworks track whether anyone applies them."
+        }
+      ]
+    }
   ]
 }

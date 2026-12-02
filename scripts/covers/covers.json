@@ -637,5 +637,14 @@
       "A shared road",
       "Shared parts"
     ]
+  },
+  "which-digital-health-framework-do-you-need": {
+    "icon": "layers",
+    "labels": [
+      "Set direction",
+      "Plan and cost",
+      "Set the rules",
+      "Measure"
+    ]
   }
 }
