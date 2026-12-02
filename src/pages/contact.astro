@@ -1,0 +1,41 @@
+---
+// Contact: one place for readers, contributors, partners and corrections.
+import Base from '../layouts/Base.astro';
+import { loadSite } from '../lib/data';
+
+const { settings, copy } = await loadSite();
+const email = settings.revenue.contactEmail;
+const mail = (subject: string) => email ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : '/about/';
+const routes = [
+  { t: 'Pitch or write a piece', d: 'Send an idea in a few sentences. You can follow its progress after signing in.', href: '/contribute/', cta: 'Write for the Digest' },
+  { t: 'Sponsor or partner', d: 'Sponsorships, featured listings and partnerships, under our published sponsorship rules.', href: '/partner/', cta: 'Partner with us' },
+  { t: 'Report an error', d: 'Tell us what is wrong and where. We check every report and correct mistakes openly.', href: mail('Correction request'), cta: 'Send a correction' },
+  { t: 'Everything else', d: 'Questions, feedback, press and requests about your data.', href: mail('Message for the Digital Health Digest'), cta: email || 'Email the editor' },
+];
+---
+<Base title="Contact" description="How to reach the Digital Health Digest: pitches, partnerships, corrections and general questions.">
+  <header class="pageHead">
+    <div class="wrap">
+      <p class="kicker line">Contact</p>
+      <h1 class="display">Get in touch</h1>
+      <p class="lede">The Digest is edited by {copy.aboutName}. Every message is read by a person, usually within a few working days.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div class="grid2">
+        {routes.map((r) => (
+          <div class="panel">
+            <h2 style="font-size:1.4rem;margin:0 0 10px">{r.t}</h2>
+            <p style="color:var(--ink-2)">{r.d}</p>
+            <a class="btn" href={r.href}>{r.cta} <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        ))}
+      </div>
+      <div class="prose" style="max-width:68ch;margin-top:clamp(36px,5vw,56px)">
+        <h2>Other ways to follow</h2>
+        <p>Read and discuss each edition on <a href={settings.substackUrl} rel="noopener">Substack</a>{settings.linkedinUrl && <> or on the <a href={settings.linkedinUrl} rel="noopener">LinkedIn newsletter</a></>}, or follow the <a href="/rss.xml">RSS feed</a>. See how we work in our <a href="/editorial-policy/">editorial policy</a>.</p>
+      </div>
+    </div>
+  </section>
+</Base>

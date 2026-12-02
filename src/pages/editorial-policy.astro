@@ -1,0 +1,51 @@
+---
+// Editorial policy: who writes the Digest, how pieces are checked, corrections and independence.
+// The commitments list is the same editorial standard shown on the About page (Settings, copy).
+import Base from '../layouts/Base.astro';
+import { loadSite, fmtDate } from '../lib/data';
+import { lines } from '../lib/copy';
+
+const { settings, copy } = await loadSite();
+const email = settings.revenue.contactEmail;
+const standard = lines(copy.standard);
+const updated = '2026-12-02';
+---
+<Base title="Editorial policy" description="Who writes the Digital Health Digest, how every piece is sourced and checked, how we correct mistakes, and how we stay independent of sponsors.">
+  <header class="pageHead">
+    <div class="wrap">
+      <p class="kicker line">Editorial policy</p>
+      <h1 class="display">How the Digest is made</h1>
+      <p class="lede">Who writes it, how each piece is checked, how we correct mistakes and how we stay independent. Last updated {fmtDate(updated)}.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div class="prose" style="max-width:68ch">
+        <h2>Who we are</h2>
+        <p>The Digital Health Digest is an independent publication about digital health in Africa, edited by {copy.aboutName}. Editions are written by the editor and by guest contributors who work in the field: clinicians, health information specialists, researchers, implementers and policymakers. Every piece carries its authors’ names, and each author has a profile page. Read more <a href="/about/">about the Digest</a>.</p>
+
+        <h2>Our standard</h2>
+        <p>Every edition, listing and guest piece is held to these commitments:</p>
+        <ol>{standard.map((s) => <li>{s}</li>)}</ol>
+
+        <h2>How a piece is made</h2>
+        <ul>
+          <li><b>Original analysis.</b> Each edition explains a strategy, tool, policy or piece of evidence and what it means for people building health systems in Africa. We do not republish press releases.</li>
+          <li><b>Sources are linked.</b> Figures, quotes and claims link to the report, dataset, paper or official page they come from, so readers can check them.</li>
+          <li><b>Guest pieces are edited.</b> An editor reviews every guest piece before it is published, checks each source and sends questions and edits back to the author. See <a href="/contribute/">how contributing works</a>.</li>
+          <li><b>Interests are declared.</b> Authors declare funding and affiliations relevant to their piece, and the declaration is published with it.</li>
+          <li><b>Views are the authors’ own.</b> Contributors write in a personal capacity unless a piece says otherwise. Nothing on the Digest is medical advice.</li>
+        </ul>
+
+        <h2>Corrections</h2>
+        <p>If we get something wrong, we fix it. Factual errors are corrected in the text and a note at the end of the piece says what changed and when. To report an error, {email ? <>write to <a href={`mailto:${email}?subject=${encodeURIComponent('Correction request')}`}>{email}</a></> : <>use the <a href="/contact/">contact page</a></>} with a link to the piece and what is wrong.</p>
+
+        <h2>Independence, sponsors and advertising</h2>
+        <p>Editors decide everything we publish. Sponsors, partners and advertisers do not choose, see in advance, review or edit any piece. Paid support is always labelled: sponsors as “Supported by”, paid listings as “Featured” and ads as “Advertisement”. The full rules are in our <a href="/partner/">sponsorship policy</a>.</p>
+
+        <h2>Where editions appear</h2>
+        <p>This site is the Digest’s home and holds the complete archive, together with the <a href="/library/">Library</a> of resources and the <a href="/opportunities/">Opportunities</a> board. Editions are also sent by email through Substack and shared on LinkedIn, where readers discuss them.</p>
+      </div>
+    </div>
+  </section>
+</Base>

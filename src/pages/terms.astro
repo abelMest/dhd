@@ -1,0 +1,49 @@
+---
+// Terms of use, in plain language. Review it with someone who knows the rules that apply to you
+// before relying on it (as with the privacy page).
+import Base from '../layouts/Base.astro';
+import { loadSite, fmtDate } from '../lib/data';
+
+const { settings } = await loadSite();
+const email = settings.revenue.contactEmail;
+const updated = '2026-12-02';
+---
+<Base title="Terms of use" description="The terms for reading, sharing and contributing to the Digital Health Digest.">
+  <header class="pageHead">
+    <div class="wrap">
+      <p class="kicker line">Terms</p>
+      <h1 class="display">Terms of use</h1>
+      <p class="lede">The terms for reading, sharing and contributing to the Digital Health Digest. Last updated {fmtDate(updated)}.</p>
+    </div>
+  </header>
+  <section class="section">
+    <div class="wrap">
+      <div class="prose" style="max-width:68ch">
+        <h2>Using the site</h2>
+        <p>The Digest is free to read. By using this site you agree to these terms and to our <a href="/privacy/">privacy policy</a>. If you do not agree, please do not use the site.</p>
+
+        <h2>Not professional advice</h2>
+        <p>Editions are analysis and commentary for people working in health and technology. They are not medical, legal, financial or procurement advice. Check primary sources and take appropriate advice before acting on anything you read here.</p>
+
+        <h2>Sharing our work</h2>
+        <p>You are welcome to quote short extracts and link to any edition, with credit to the author and the Digital Health Digest. Please ask before republishing a full piece. Logos, trademarks and third-party material shown on the site belong to their owners.</p>
+
+        <h2>Contributions</h2>
+        <p>When you send a pitch, draft, resource or opportunity, you confirm that it is your own work or that you have the right to share it, and that you have declared relevant funding and affiliations. You keep the copyright in what you write. You give the Digest permission to edit it, publish it on this site, in the newsletter and on our social channels, and keep it in the archive. Editors decide what is published.</p>
+
+        <h2>Listings and links</h2>
+        <p>The Library and Opportunities boards point to resources and calls run by other organisations. We check them before listing, but deadlines, eligibility and content can change, so confirm the details with the organisation. We are not responsible for other sites we link to.</p>
+
+        <h2>Accounts</h2>
+        <p>Contributors and editors sign in with an emailed link. Keep access to your email account secure. We may suspend access that is misused.</p>
+
+        <h2>Governing law and disputes</h2>
+        <p>The Digest is edited from Ethiopia. These terms are governed by the laws of the Federal Democratic Republic of Ethiopia. If you live elsewhere, for example in the United States or the European Union, you keep any protections your local law gives you that cannot be waived by agreement.</p>
+        <p>If you have a concern, please contact us first so we can try to resolve it informally. If we cannot, either side may take the matter to a court with jurisdiction under the applicable law.</p>
+
+        <h2>Changes</h2>
+        <p>We may update these terms; the date at the top shows the latest version. Questions about them? {email ? <>Write to <a href={`mailto:${email}`}>{email}</a>.</> : <>Use the <a href="/contact/">contact page</a>.</>}</p>
+      </div>
+    </div>
+  </section>
+</Base>
