@@ -4248,5 +4248,31 @@
         }
       ]
     }
+  ],
+  "signals-december-2026": [
+    {
+      "after": "Elsewhere, Nigeria",
+      "type": "steps",
+      "kicker": "National FHIR guides, December 2026",
+      "title": "Where African countries stand on FHIR",
+      "steps": [
+        {
+          "head": "Kenya: national portal, Core v1.0",
+          "text": "Plus eClaims, ePrescription, Patient Summary and a live server."
+        },
+        {
+          "head": "Ethiopia: national portal, Base v0.9",
+          "text": "Plus an HIV guide on WHO SMART Guidelines (v0.4.4)."
+        },
+        {
+          "head": "Nigeria and Zimbabwe: drafts in progress",
+          "text": "Core guides still in development; Nigeria also has immunization."
+        },
+        {
+          "head": "Uganda, Tanzania, Rwanda and others",
+          "text": "Use FHIR in projects, but no public national guide yet."
+        }
+      ]
+    }
   ]
 }

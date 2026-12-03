@@ -646,5 +646,14 @@
       "Set the rules",
       "Measure"
     ]
+  },
+  "signals-december-2026": {
+    "icon": "news",
+    "labels": [
+      "Interoperability",
+      "FHIR standards",
+      "Health data",
+      "Policy"
+    ]
   }
 }
