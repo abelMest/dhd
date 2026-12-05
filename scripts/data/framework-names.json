@@ -1,0 +1,9 @@
+{
+  "_note": "Official framework names for the frameworks figures and LinkedIn carousel, source-checked 5 Dec 2026. Keep in step with src/data/frameworks.ts.",
+  "jobs": [
+    ["Global Strategy on Digital Health 2020-2027 (WHO)", "Africa CDC Digital Transformation Strategy", "Africa CDC Primary Health Care (PHC) Digitalization Framework", "Principles for Digital Development"],
+    ["National eHealth Strategy Toolkit (WHO–ITU)", "Digital Implementation Investment Guide (DIIG)"],
+    ["Model Law on Health Data Governance", "AU Convention on Cyber Security and Personal Data Protection (Malabo)", "WHO SMART Guidelines", "OpenHIE Architecture Specification"],
+    ["Global Digital Health Monitor", "HIS Stages of Continuous Improvement (SOCI) Toolkit"]
+  ]
+}

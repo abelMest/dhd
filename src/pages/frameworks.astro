@@ -57,17 +57,19 @@ const new2026 = FRAMEWORKS.filter((x) => x.version.includes('2026')).length;
 // Panel 4: map
 const smart = new Set(SMART_COUNTRIES), law = new Set(MODEL_LAW_COUNTRIES);
 const byName = Object.fromEntries(map.countries.map((c) => [c.name, c]));
-// Callout positions (map units), placed beside the continent so labels never cover small countries.
-const callouts = [
-  { name: 'Ghana', x: -150, y: 160, kind: 'smart' },
-  { name: 'Zambia', x: -150, y: 320, kind: 'smart' },
-  { name: 'Zimbabwe', x: -150, y: 395, kind: 'smart' },
-  { name: 'Ethiopia', x: 575, y: 120, kind: 'smart' },
-  { name: 'Uganda', x: 575, y: 205, kind: 'law' },
-  { name: 'Rwanda', x: 575, y: 262, kind: 'law' },
-  { name: 'Malawi', x: 575, y: 335, kind: 'smart' },
-  { name: 'Malawi', x: 575, y: 383, kind: 'law' },
-].map((c) => ({ ...c, cx: byName[c.name].cx, cy: byName[c.name].cy }));
+// Callouts beside the continent, one per highlighted country, stacked so tags never overlap.
+const kindOf = (n: string) => (smart.has(n) && law.has(n) ? 'both' : smart.has(n) ? 'smart' : 'law');
+const LEFT = ['Senegal', 'Ghana', 'Cameroon', 'Zambia', 'Zimbabwe', 'South Africa'];
+const RIGHT = ['Ethiopia', 'Uganda', 'Rwanda', 'Malawi'];
+const stack = (names: string[], x: number) => {
+  let prev = -Infinity;
+  return names.map((n) => byName[n]).sort((p, q) => p.cy - q.cy).map((c) => {
+    const y = Math.max(c.cy - 19, prev + 48); prev = y;
+    return { name: c.name, x, y, cx: c.cx, cy: c.cy, kind: kindOf(c.name) };
+  });
+};
+const callouts = [...stack(LEFT, -150), ...stack(RIGHT, 575)];
+const KIND_TIP: Record<string, string> = { smart: 'adapted WHO SMART kits', law: 'working on health data governance law with Africa CDC and partners', both: 'adapted WHO SMART kits, and working on health data governance law' };
 const TAG_W = 150, TAG_H = 38;
 ---
 <Base title="Digital health frameworks dashboard" description="The 18 digital health frameworks assessed by the Digital Health Digest, at a glance: which come with tools, how current they are, and where Africa stands.">
@@ -199,11 +201,12 @@ const TAG_W = 150, TAG_H = 38;
     <!-- 4. Africa -->
     <section class="panel" aria-labelledby="p4">
       <span class="tab">Across Africa</span>
-      <h2 id="p4"><em class="hl-blue">Five countries</em> have adapted WHO SMART kits; <em class="hl-amber">three</em> are working on the health data model law</h2>
+      <h2 id="p4"><em class="hl-blue">Five countries</em> have adapted WHO SMART kits; <em class="hl-amber">seven</em> are working on health data governance law</h2>
       <div class="grid map-grid">
-        <svg viewBox={`-160 0 ${map.width + 330} ${map.height}`} class="map" role="img" aria-label="Map of Africa: SMART kits adapted in Ethiopia, Ghana, Malawi, Zambia and Zimbabwe; model law work in Uganda, Rwanda and Malawi">
+        <svg viewBox={`-160 0 ${map.width + 330} ${map.height}`} class="map" role="img" aria-label="Map of Africa: WHO SMART kits adapted in Ethiopia, Ghana, Malawi, Zambia and Zimbabwe; health data governance law work in Cameroon, Malawi, Rwanda, Senegal, South Africa, Uganda and Zambia">
+          <defs><pattern id="both-fill" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#4fb0e6"/><rect width="4" height="8" fill="#f5a524"/></pattern><linearGradient id="both-tag"><stop offset="50%" stop-color="#4fb0e6"/><stop offset="50%" stop-color="#f5a524"/></linearGradient></defs>
           {map.countries.map((c) => (
-            <path d={c.d} class={`land${smart.has(c.name) ? ' land-smart' : law.has(c.name) ? ' land-law' : ''}`}>
+            <path d={c.d} class={`land${smart.has(c.name) && law.has(c.name) ? ' land-both' : smart.has(c.name) ? ' land-smart' : law.has(c.name) ? ' land-law' : ''}`}>
               <title>{c.name}</title>
             </path>
           ))}
@@ -211,10 +214,10 @@ const TAG_W = 150, TAG_H = 38;
             const right = c.x > 0;
             const ex = right ? c.x : c.x + TAG_W;
             return (
-              <g class="callout" tabindex="0" data-tip={`${c.name}: ${c.kind === 'smart' ? 'adapted WHO SMART kits (JMIR, 2025)' : 'model law on health data governance, with HELINA'}`}>
+              <g class="callout" tabindex="0" data-tip={`${c.name}: ${KIND_TIP[c.kind]}`}>
                 <polyline points={`${c.cx},${c.cy} ${right ? ex - 14 : ex + 14},${c.y + TAG_H / 2} ${ex},${c.y + TAG_H / 2}`} class="leader" />
                 <circle cx={c.cx} cy={c.cy} r="3.5" class="pin" />
-                <rect x={c.x} y={c.y} width={TAG_W} height={TAG_H} rx="5" class={c.kind === 'smart' ? 'tag-blue' : 'tag-amber'} />
+                <rect x={c.x} y={c.y} width={TAG_W} height={TAG_H} rx="5" class={c.kind === 'smart' ? 'tag-blue' : c.kind === 'law' ? 'tag-amber' : 'tag-both'} />
                 <text x={c.x + TAG_W / 2} y={c.y + TAG_H / 2 + 7} class="tag-t">{c.name}</text>
               </g>
             );
@@ -223,10 +226,11 @@ const TAG_W = 150, TAG_H = 38;
         <div>
           <ul class="steps">
             <li><span class="step tag-blue-b">SMART kits</span><div><b>Clinical guidance into software</b><p>Ethiopia, Ghana, Malawi, Zambia and Zimbabwe have adapted WHO SMART Guidelines kits.</p></div></li>
-            <li><span class="step tag-amber-b">Model law</span><div><b>Health data rules into law</b><p>HELINA has led work on the model law with Uganda, Rwanda and Malawi.</p></div></li>
+            <li><span class="step tag-amber-b">Data law</span><div><b>Health data rules into law</b><p>Africa CDC and partners are working on health data governance law with Cameroon, Malawi, Rwanda, Senegal, South Africa, Uganda and Zambia.</p></div></li>
+            <li><span class="step tag-both-b">Both</span><div><b>Malawi and Zambia</b><p>Doing both, shown striped on the map.</p></div></li>
           </ul>
-          <div class="kpi"><span class="kpi-n">~20<small> of 55</small></span><span class="kpi-l">AU Member States had ratified the Malabo Convention on data protection by 2025–26 (secondary sources)</span></div>
-          <div class="kpi"><span class="kpi-n c-txt-blue">90<small>%</small></span><span class="kpi-l">of primary health care to be digitalised by 2035, under Africa CDC's 2026 framework</span></div>
+          <div class="kpi"><span class="kpi-n">20<small> of 55</small></span><span class="kpi-l">AU Member States have ratified the Malabo Convention on data protection (AU status list, February 2026)</span></div>
+          <div class="kpi"><span class="kpi-n c-txt-blue">90<small>%</small></span><span class="kpi-l">digitally enabled primary health care systems by 2035, the target of Africa CDC's PHC Digitalization Framework</span></div>
         </div>
       </div>
     </section>
@@ -336,17 +340,17 @@ const TAG_W = 150, TAG_H = 38;
 
   .map { width: 100%; height: auto; }
   .land { fill: var(--land); stroke: var(--bg); stroke-width: .8; }
-  .land-smart { fill: var(--blue); } .land-law { fill: var(--amber); }
+  .land-smart { fill: var(--blue); } .land-law { fill: var(--amber); } .land-both { fill: url(#both-fill); }
   .leader { fill: none; stroke: var(--ink2); stroke-width: 1.5; }
   .pin { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; }
-  .tag-blue { fill: var(--blue); } .tag-amber { fill: var(--amber); }
+  .tag-blue { fill: var(--blue); } .tag-amber { fill: var(--amber); } .tag-both { fill: url(#both-tag); }
   .tag-t { fill: var(--bg); font-size: 20px; text-anchor: middle; font-weight: 700; }
   .callout { cursor: default; }
   .callout:focus { outline: none; } .callout:focus rect { stroke: var(--ink); stroke-width: 2; }
   .steps { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 16px; }
   .steps li { display: grid; grid-template-columns: 100px 1fr; gap: 14px; align-items: start; }
   .step { display: inline-block; font-size: 12px; padding: 5px 8px; border-radius: 4px; color: var(--bg); text-align: center; font-weight: 700; }
-  .tag-blue-b { background: var(--blue); } .tag-amber-b { background: var(--amber); }
+  .tag-blue-b { background: var(--blue); } .tag-amber-b { background: var(--amber); } .tag-both-b { background: linear-gradient(90deg, var(--blue) 50%, var(--amber) 50%); }
   .steps b { display: block; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 4px; }
   .steps p { margin: 0; font-size: 13px; color: var(--ink2); line-height: 1.45; }
 
