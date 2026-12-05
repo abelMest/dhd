@@ -1,0 +1,396 @@
+---
+// Dashboard companion to the edition "Which digital health framework do you need? An assessment of 18".
+// Dark data-story layout: one panel per finding, each with a tab label, a headline, hero numbers and a chart.
+import Base from '../layouts/Base.astro';
+import { FRAMEWORKS, GROUPS, TOOLS_LABEL, AFRICA_LABEL, SMART_COUNTRIES, MODEL_LAW_COUNTRIES, type Tools, type Africa } from '../data/frameworks';
+import map from '../data/africa-map.json';
+
+const EDITION = '/editions/which-digital-health-framework-do-you-need';
+const N = FRAMEWORKS.length;
+const count = <T,>(f: (x: (typeof FRAMEWORKS)[number]) => T, v: T) => FRAMEWORKS.filter((x) => f(x) === v).length;
+
+// Panel 1: tools and origin
+const TOOL_ORDER: Tools[] = ['yes', 'partly', 'notyet', 'no'];
+const TOOL_CLASS: Record<Tools, string> = { yes: 'c-blue', partly: 'c-light', notyet: 'c-mid', no: 'c-amber' };
+const toolCounts = TOOL_ORDER.map((t) => ({ t, n: count((x) => x.tools, t) }));
+const usable = count((x) => x.tools, 'yes');
+const AFR_ORDER: Africa[] = ['yes', 'partly', 'no'];
+const AFR_CLASS: Record<Africa, string> = { yes: 'c-blue', partly: 'c-light', no: 'c-mid' };
+const afrCounts = AFR_ORDER.map((a) => ({ a, n: count((x) => x.africa, a) }));
+const african = count((x) => x.africa, 'yes');
+const pct = (n: number) => Math.round((n / N) * 100);
+const byGroup = GROUPS.map((g) => {
+  const items = FRAMEWORKS.filter((x) => x.group === g);
+  return { g, total: items.length, segs: TOOL_ORDER.map((t) => ({ t, n: items.filter((x) => x.tools === t).length })).filter((s) => s.n) };
+});
+const maxGroup = Math.max(...byGroup.map((b) => b.total));
+
+// Donut geometry: segments drawn as stroked arcs with a 2px gap.
+const R = 54, C = 2 * Math.PI * R, GAP = 2;
+function arcs<K extends string>(rows: { key: K; n: number }[]) {
+  let off = 0;
+  return rows.filter((r) => r.n).map((r) => {
+    const len = (r.n / N) * C;
+    const a = { key: r.key, n: r.n, dash: `${Math.max(len - GAP, 0)} ${C}`, offset: -off };
+    off += len;
+    return a;
+  });
+}
+const toolArcs = arcs(toolCounts.map((x) => ({ key: x.t, n: x.n })));
+const afrArcs = arcs(afrCounts.map((x) => ({ key: x.a, n: x.n })));
+type Dict = Record<string, string>;
+const donuts = [
+  { title: 'Tools', arcs: toolArcs as { key: string; n: number; dash: string; offset: number }[], cls: TOOL_CLASS as Dict, lab: TOOLS_LABEL as Dict },
+  { title: 'Origin', arcs: afrArcs as { key: string; n: number; dash: string; offset: number }[], cls: AFR_CLASS as Dict, lab: AFRICA_LABEL as Dict },
+];
+
+// Panel 2: timeline of latest versions
+const Y0 = 2011, Y1 = 2027;
+const TL = { w: 640, row: 24, left: 0 };
+const sortedByYear = [...FRAMEWORKS].sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
+const tx = (y: number) => ((y - Y0) / (Y1 - Y0)) * TL.w;
+const ticks = [2012, 2014, 2016, 2018, 2020, 2022, 2024, 2026];
+const oldest = sortedByYear[0];
+const age = 2026 - oldest.year;
+const new2026 = FRAMEWORKS.filter((x) => x.version.includes('2026')).length;
+
+// Panel 4: map
+const smart = new Set(SMART_COUNTRIES), law = new Set(MODEL_LAW_COUNTRIES);
+const byName = Object.fromEntries(map.countries.map((c) => [c.name, c]));
+// Callout positions (map units), placed beside the continent so labels never cover small countries.
+const callouts = [
+  { name: 'Ghana', x: -150, y: 160, kind: 'smart' },
+  { name: 'Zambia', x: -150, y: 320, kind: 'smart' },
+  { name: 'Zimbabwe', x: -150, y: 395, kind: 'smart' },
+  { name: 'Ethiopia', x: 575, y: 120, kind: 'smart' },
+  { name: 'Uganda', x: 575, y: 205, kind: 'law' },
+  { name: 'Rwanda', x: 575, y: 262, kind: 'law' },
+  { name: 'Malawi', x: 575, y: 335, kind: 'smart' },
+  { name: 'Malawi', x: 575, y: 383, kind: 'law' },
+].map((c) => ({ ...c, cx: byName[c.name].cx, cy: byName[c.name].cy }));
+const TAG_W = 150, TAG_H = 38;
+---
+<Base title="Digital health frameworks dashboard" description="The 18 digital health frameworks assessed by the Digital Health Digest, at a glance: which come with tools, how current they are, and where Africa stands." noindex>
+  <div class="fw" data-palette="#4fb0e6,#c9dceb,#6d8597,#f5a524">
+    <header class="fw-intro">
+      <p class="fw-kicker">Dashboard · Assessment of 18 frameworks</p>
+      <h1>Which digital health framework do you need?</h1>
+      <p class="fw-lede">The findings of our assessment of 18 digital health frameworks, on one page. Every figure comes from the <a href={EDITION}>full edition</a>, checked in November 2026.</p>
+    </header>
+
+    <!-- 1. Landscape -->
+    <section class="panel" aria-labelledby="p1">
+      <span class="tab">Ready to use</span>
+      <h2 id="p1">Only <em class="hl-blue">{usable} of {N} frameworks</em> come with tools a team can use this week</h2>
+      <div class="grid">
+        <div>
+          <div class="kpi"><span class="kpi-n">{pct(usable)}<small>%</small></span><span class="kpi-l">of frameworks come with templates, software, code lists or scoring sheets</span></div>
+          <div class="kpi"><span class="kpi-n">{african}<small> of {N}</small></span><span class="kpi-l">were published by an African body; one more was shaped with one</span></div>
+          <h3 class="chart-t">Tool readiness by group, number of frameworks</h3>
+          <div class="hbars" role="img" aria-label="Tool readiness by group">
+            {byGroup.map((b) => (
+              <div class="hbar-row">
+                <span class="hbar-l">{b.g}</span>
+                <span class="hbar-track" style={`width:${(b.total / maxGroup) * 100}%`}>
+                  {b.segs.map((s) => (
+                    <span class={`seg ${TOOL_CLASS[s.t]}`} style={`flex:${s.n}`} tabindex="0" data-tip={`${b.g}: ${s.n} ${TOOLS_LABEL[s.t].toLowerCase()}`}></span>
+                  ))}
+                </span>
+                <span class="hbar-v">{b.total}</span>
+              </div>
+            ))}
+          </div>
+          <ul class="legend">
+            {TOOL_ORDER.map((t) => <li><i class={TOOL_CLASS[t]}></i>{TOOLS_LABEL[t]}</li>)}
+          </ul>
+        </div>
+        <div class="donuts">
+          <h3 class="chart-t">All 18 frameworks</h3>
+          {donuts.map((d) => (
+            <div class="donut-row">
+              <span class="donut-side">{d.title}</span>
+              <svg viewBox="0 0 140 140" class="donut" role="img" aria-label={`${d.title}: ${d.arcs.map((a) => `${a.n} ${d.lab[a.key]}`).join(', ')}`}>
+                <g transform="rotate(-90 70 70)">
+                  {d.arcs.map((a) => (
+                    <circle cx="70" cy="70" r={R} class={`arc ${d.cls[a.key]}`} stroke-dasharray={a.dash} stroke-dashoffset={a.offset} tabindex="0" data-tip={`${a.n} of ${N}: ${d.lab[a.key]}`} />
+                  ))}
+                </g>
+                <text x="70" y="66" class="donut-k">TOTAL</text>
+                <text x="70" y="84" class="donut-n">{N}</text>
+              </svg>
+              <ul class="donut-legend">
+                {d.arcs.map((a) => <li><i class={d.cls[a.key]}></i><b>{a.n}</b> {d.lab[a.key]}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Currency -->
+    <section class="panel" aria-labelledby="p2">
+      <span class="tab">How current</span>
+      <h2 id="p2">The most used planning toolkit is <em class="hl-amber">{age} years old</em></h2>
+      <div class="kpis3">
+        <div class="kpi"><span class="kpi-n c-txt-amber">{oldest.year}</span><span class="kpi-l">the eHealth Strategy Toolkit, never updated: nothing on AI, cloud or data sovereignty</span></div>
+        <div class="kpi"><span class="kpi-n c-txt-blue">{new2026}</span><span class="kpi-l">African frameworks validated in 2026, both still without tools</span></div>
+        <div class="kpi"><span class="kpi-n">2028</span><span class="kpi-l">when the next WHO Global Strategy starts; African voices can still shape it</span></div>
+      </div>
+      <h3 class="chart-t">Year of the latest version of each framework</h3>
+      <div class="timeline-wrap">
+        <svg viewBox={`-300 -10 ${TL.w + 320} ${sortedByYear.length * TL.row + 40}`} class="timeline" role="img" aria-label="Latest version year of each framework">
+          {ticks.map((t) => (
+            <g>
+              <line x1={tx(t)} x2={tx(t)} y1="0" y2={sortedByYear.length * TL.row} class="grid-l" />
+              <text x={tx(t)} y={sortedByYear.length * TL.row + 20} class="axis-t">{t}</text>
+            </g>
+          ))}
+          {sortedByYear.map((f, i) => (
+            <g class="tl-row" tabindex="0" data-tip={`${f.name}: ${f.version} · ${f.toolsNote}`}>
+              <rect x="-300" y={i * TL.row} width={TL.w + 320} height={TL.row} class="hit" />
+              <text x="-12" y={i * TL.row + 16} class="tl-l">{f.name}</text>
+              <line x1="0" x2={tx(f.year)} y1={i * TL.row + 12} y2={i * TL.row + 12} class="tl-stem" />
+              <circle cx={tx(f.year)} cy={i * TL.row + 12} r="5.5" class={`dot ${TOOL_CLASS[f.tools]}`} />
+            </g>
+          ))}
+        </svg>
+      </div>
+      <ul class="legend">
+        {TOOL_ORDER.map((t) => <li><i class={TOOL_CLASS[t]}></i>{TOOLS_LABEL[t]}</li>)}
+        <li class="legend-note">"Ongoing" frameworks are plotted at 2026.</li>
+      </ul>
+    </section>
+
+    <!-- 3. Measuring -->
+    <section class="panel" aria-labelledby="p3">
+      <span class="tab">Measuring progress</span>
+      <h2 id="p3">Fewer countries are <em class="hl-amber">measuring themselves</em></h2>
+      <div class="grid">
+        <div>
+          <div class="kpi"><span class="kpi-n c-txt-amber">-30<small>%</small></span><span class="kpi-l">fall in countries reporting to the Global Digital Health Monitor, 2023 to 2024</span></div>
+          <div class="kpi"><span class="kpi-n">2<small> of {N}</small></span><span class="kpi-l">frameworks measure where a country stands; both are free</span></div>
+        </div>
+        <div>
+          <h3 class="chart-t">Countries reporting to the Global Digital Health Monitor</h3>
+          <div class="vbars" role="img" aria-label="67 countries in 2023, 47 in 2024">
+            {[{ y: '2023', n: 67, c: 'c-light' }, { y: '2024', n: 47, c: 'c-amber' }].map((b) => (
+              <div class="vbar" tabindex="0" data-tip={`${b.y}: ${b.n} countries`}>
+                <span class="vbar-v">{b.n}</span>
+                <span class={`vbar-b ${b.c}`} style={`height:${(b.n / 67) * 100}%`}></span>
+                <span class="vbar-l">{b.y}</span>
+              </div>
+            ))}
+          </div>
+          <h3 class="chart-t">What each measuring tool covers</h3>
+          <div class="hbars">
+            {[{ l: 'Monitor indicators', n: 23 }, { l: 'SOCI subcomponents', n: 39 }].map((b) => (
+              <div class="hbar-row">
+                <span class="hbar-l">{b.l}</span>
+                <span class="hbar-track" style={`width:${(b.n / 39) * 100}%`}><span class="seg c-blue" style="flex:1" tabindex="0" data-tip={`${b.l}: ${b.n}`}></span></span>
+                <span class="hbar-v">{b.n}</span>
+              </div>
+            ))}
+          </div>
+          <p class="note">Monitor scores are self-reported. MEASURE Evaluation, which built SOCI, has closed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Africa -->
+    <section class="panel" aria-labelledby="p4">
+      <span class="tab">Across Africa</span>
+      <h2 id="p4"><em class="hl-blue">Five countries</em> have adapted WHO SMART kits; <em class="hl-amber">three</em> are working on the health data model law</h2>
+      <div class="grid map-grid">
+        <svg viewBox={`-160 0 ${map.width + 330} ${map.height}`} class="map" role="img" aria-label="Map of Africa: SMART kits adapted in Ethiopia, Ghana, Malawi, Zambia and Zimbabwe; model law work in Uganda, Rwanda and Malawi">
+          {map.countries.map((c) => (
+            <path d={c.d} class={`land${smart.has(c.name) ? ' land-smart' : law.has(c.name) ? ' land-law' : ''}`}>
+              <title>{c.name}</title>
+            </path>
+          ))}
+          {callouts.map((c) => {
+            const right = c.x > 0;
+            const ex = right ? c.x : c.x + TAG_W;
+            return (
+              <g class="callout" tabindex="0" data-tip={`${c.name}: ${c.kind === 'smart' ? 'adapted WHO SMART kits (JMIR, 2025)' : 'model law on health data governance, with HELINA'}`}>
+                <polyline points={`${c.cx},${c.cy} ${right ? ex - 14 : ex + 14},${c.y + TAG_H / 2} ${ex},${c.y + TAG_H / 2}`} class="leader" />
+                <circle cx={c.cx} cy={c.cy} r="3.5" class="pin" />
+                <rect x={c.x} y={c.y} width={TAG_W} height={TAG_H} rx="5" class={c.kind === 'smart' ? 'tag-blue' : 'tag-amber'} />
+                <text x={c.x + TAG_W / 2} y={c.y + TAG_H / 2 + 7} class="tag-t">{c.name}</text>
+              </g>
+            );
+          })}
+        </svg>
+        <div>
+          <ul class="steps">
+            <li><span class="step tag-blue-b">SMART kits</span><div><b>Clinical guidance into software</b><p>Ethiopia, Ghana, Malawi, Zambia and Zimbabwe have adapted WHO SMART Guidelines kits.</p></div></li>
+            <li><span class="step tag-amber-b">Model law</span><div><b>Health data rules into law</b><p>HELINA has led work on the model law with Uganda, Rwanda and Malawi.</p></div></li>
+          </ul>
+          <div class="kpi"><span class="kpi-n">~20<small> of 55</small></span><span class="kpi-l">AU Member States had ratified the Malabo Convention on data protection by 2025–26 (secondary sources)</span></div>
+          <div class="kpi"><span class="kpi-n c-txt-blue">90<small>%</small></span><span class="kpi-l">of primary health care to be digitalised by 2035, under Africa CDC's 2026 framework</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Table -->
+    <section class="panel" aria-labelledby="p5">
+      <span class="tab">Side by side</span>
+      <h2 id="p5">All {N} frameworks</h2>
+      <div class="filters" role="group" aria-label="Filter by group">
+        <button type="button" class="chip" aria-pressed="true" data-group="all">All</button>
+        {GROUPS.map((g) => <button type="button" class="chip" aria-pressed="false" data-group={g}>{g}</button>)}
+      </div>
+      <div class="table-wrap">
+        <table class="fw-table">
+          <thead><tr><th>Framework</th><th>Group</th><th>Latest version</th><th>Main audience</th><th>Usable tools</th><th>Made in Africa</th></tr></thead>
+          <tbody>
+            {FRAMEWORKS.map((f) => (
+              <tr data-group={f.group}>
+                <td>{f.name}</td><td>{f.group}</td><td>{f.version}</td><td>{f.audience}</td>
+                <td><i class={`sw ${TOOL_CLASS[f.tools]}`}></i>{f.toolsNote}</td>
+                <td>{f.africa === 'yes' ? 'Yes' : f.africa === 'partly' ? 'Partly' : 'No'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">"Usable tools" means templates, software, code lists or scoring sheets, not principles alone. Read the reasoning behind each verdict in the <a href={EDITION}>full edition</a>.</p>
+    </section>
+    <div class="fw-tip" role="tooltip" hidden></div>
+  </div>
+</Base>
+
+<style>
+  /* DHD brand tokens, as used by the edition covers and figures (scripts/covers): navy surfaces,
+     DHD blue for the lead series, amber for the accent, Newsreader headlines, League Spartan labels. */
+  .fw { --bg: #071a29; --panel: #0e2c45; --panel-2: #0b2236; --line: #1f4561; --ink: #eaf2f8; --ink2: #a9bccb; --blue: #4fb0e6; --amber: #f5a524; --light: #c9dceb; --mid: #6d8597; --land: #24425e;
+    background: radial-gradient(120% 60% at 50% 0%, #10304a 0%, var(--bg) 60%); color: var(--ink); padding: clamp(24px, 5vw, 64px) clamp(12px, 4vw, 48px) 80px; font-family: var(--sans, 'League Spartan Variable', 'Segoe UI', sans-serif); }
+  .fw a { color: var(--blue); }
+  .fw-intro { max-width: 1040px; margin: 0 auto 40px; }
+  .fw-kicker { color: var(--blue); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; }
+  .fw-intro h1 { font-family: var(--serif, 'Newsreader Variable', Georgia, serif); font-weight: 400; font-size: clamp(30px, 4.5vw, 48px); line-height: 1.1; margin: 0 0 12px; color: var(--ink); }
+  .fw-lede { color: var(--ink2); font-size: 16px; line-height: 1.55; max-width: 62ch; margin: 0; }
+
+  .panel { position: relative; max-width: 1040px; margin: 0 auto 40px; background: var(--panel); border-radius: 14px; padding: 56px clamp(18px, 4vw, 44px) 36px; border: 1px solid var(--line); box-shadow: 0 24px 48px -20px rgba(3, 12, 20, .7); }
+  .tab { position: absolute; top: 22px; left: 0; background: var(--light); color: var(--bg); font-weight: 600; letter-spacing: .02em; font-size: 13px; padding: 4px 16px 4px clamp(18px, 4vw, 44px); }
+  .panel h2 { font-family: var(--serif, 'Newsreader Variable', Georgia, serif); font-weight: 400; font-size: clamp(22px, 3vw, 30px); line-height: 1.2; margin: 6px 0 28px; color: var(--ink); max-width: 30ch; }
+  .panel h2 em { font-style: normal; }
+  .hl-blue { color: var(--blue); } .hl-amber { color: var(--amber); }
+  .c-txt-blue { color: var(--blue) !important; } .c-txt-amber { color: var(--amber) !important; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; }
+  .map-grid { grid-template-columns: 1.4fr 1fr; align-items: center; }
+  @media (max-width: 760px) { .grid, .map-grid { grid-template-columns: 1fr; } }
+
+  .kpi { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin-bottom: 18px; }
+  .kpi-n { font-family: var(--serif, 'Newsreader Variable', Georgia, serif); font-size: clamp(38px, 5vw, 52px); line-height: 1; color: var(--ink); white-space: nowrap; }
+  .kpi-n small { font-size: .45em; }
+  .kpi-l { font-size: 13px; line-height: 1.4; color: var(--ink2); max-width: 30ch; }
+  .kpis3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 18px; }
+  .kpis3 .kpi { grid-template-columns: 1fr; gap: 6px; }
+  @media (max-width: 760px) { .kpis3 { grid-template-columns: 1fr; } }
+
+  .chart-t { font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink); border-top: 1px solid var(--line); padding-top: 12px; margin: 22px 0 14px; }
+  .hbars { display: grid; gap: 8px; }
+  .hbar-row { display: grid; grid-template-columns: 120px 1fr 28px; align-items: center; gap: 10px; font-size: 12px; }
+  .hbar-row .hbar-track { display: flex; gap: 2px; height: 16px; }
+  .hbar-row { grid-template-columns: 120px minmax(0, 1fr) 28px; }
+  .hbar-l { color: var(--ink2); text-align: right; }
+  .hbar-v { color: var(--ink); }
+  .seg { display: block; height: 100%; min-width: 4px; }
+  .seg:last-child { border-radius: 0 4px 4px 0; }
+  .c-blue { background: var(--blue); fill: var(--blue); stroke: var(--blue); }
+  .c-amber { background: var(--amber); fill: var(--amber); stroke: var(--amber); }
+  .c-light { background: var(--light); fill: var(--light); stroke: var(--light); }
+  .c-mid { background: var(--mid); fill: var(--mid); stroke: var(--mid); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 14px 0 0; font-size: 12px; color: var(--ink2); }
+  .legend i, .donut-legend i, .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .legend-note { color: var(--mid); }
+
+  .donut-row { display: grid; grid-template-columns: 56px 150px 1fr; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .donut-side { font-size: 12px; color: var(--ink2); }
+  .donut { width: 150px; height: 150px; }
+  .arc { fill: none; stroke-width: 16; }
+  .arc.c-blue { stroke: var(--blue); } .arc.c-amber { stroke: var(--amber); } .arc.c-light { stroke: var(--light); } .arc.c-mid { stroke: var(--mid); }
+  .donut-k { fill: var(--ink); font-size: 11px; text-anchor: middle; letter-spacing: .05em; }
+  .donut-n { fill: var(--ink); font-size: 16px; text-anchor: middle; }
+  .donut-legend { list-style: none; padding: 0; margin: 0; font-size: 12px; color: var(--ink2); display: grid; gap: 6px; }
+  .donut-legend b { color: var(--ink); font-weight: 400; margin-right: 4px; }
+  @media (max-width: 480px) { .donut-row { grid-template-columns: 1fr; justify-items: start; } }
+
+  .timeline-wrap { overflow-x: auto; }
+  .timeline { width: 100%; min-width: 620px; height: auto; }
+  .grid-l { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+  .axis-t { fill: var(--ink2); font-size: 12px; text-anchor: middle; }
+  .tl-l { fill: var(--ink2); font-size: 12.5px; text-anchor: end; }
+  .tl-stem { stroke: var(--line); stroke-width: 2; }
+  .dot { stroke: var(--panel); stroke-width: 2; }
+  .hit { fill: transparent; }
+  .tl-row:hover .hit, .tl-row:focus .hit { fill: rgba(79, 176, 230, .07); }
+  .tl-row:hover .tl-l, .tl-row:focus .tl-l { fill: var(--ink); }
+
+  .vbars { display: flex; gap: 28px; height: 150px; align-items: flex-end; padding-bottom: 22px; position: relative; }
+  .vbar { position: relative; width: 64px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .vbar-b { width: 100%; border-radius: 4px 4px 0 0; display: block; }
+  .vbar-v { font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+  .vbar-l { position: absolute; bottom: -20px; font-size: 12px; color: var(--ink2); }
+  .note { font-size: 12px; color: var(--mid); margin: 14px 0 0; line-height: 1.5; }
+
+  .map { width: 100%; height: auto; }
+  .land { fill: var(--land); stroke: var(--bg); stroke-width: .8; }
+  .land-smart { fill: var(--blue); } .land-law { fill: var(--amber); }
+  .leader { fill: none; stroke: var(--ink2); stroke-width: 1.5; }
+  .pin { fill: var(--ink); stroke: var(--bg); stroke-width: 1.5; }
+  .tag-blue { fill: var(--blue); } .tag-amber { fill: var(--amber); }
+  .tag-t { fill: var(--bg); font-size: 20px; text-anchor: middle; font-weight: 700; }
+  .callout { cursor: default; }
+  .callout:focus { outline: none; } .callout:focus rect { stroke: var(--ink); stroke-width: 2; }
+  .steps { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 16px; }
+  .steps li { display: grid; grid-template-columns: 100px 1fr; gap: 14px; align-items: start; }
+  .step { display: inline-block; font-size: 12px; padding: 5px 8px; border-radius: 4px; color: var(--bg); text-align: center; font-weight: 700; }
+  .tag-blue-b { background: var(--blue); } .tag-amber-b { background: var(--amber); }
+  .steps b { display: block; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 4px; }
+  .steps p { margin: 0; font-size: 13px; color: var(--ink2); line-height: 1.45; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .chip { background: transparent; color: var(--ink2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip[aria-pressed='true'] { background: var(--blue); color: var(--bg); border-color: var(--blue); }
+  .chip:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .table-wrap { overflow-x: auto; }
+  .fw-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+  .fw-table th { background: var(--light); color: var(--bg); font-weight: 400; text-align: left; padding: 7px 10px; font-size: 12px; }
+  .fw-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+  .fw-table td:first-child { color: var(--ink); }
+  .fw-table tr[hidden] { display: none; }
+
+  [data-tip] { cursor: default; }
+  [data-tip]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .fw-tip { position: fixed; z-index: 50; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.35; padding: 7px 10px; border-radius: 6px; max-width: 280px; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+  @media (forced-colors: active) { .seg, .arc, .dot, .vbar-b, .land-smart, .land-law { forced-color-adjust: none; } }
+</style>
+
+<script>
+  // One tooltip for every mark carrying data-tip (hover and keyboard focus).
+  const tip = document.querySelector<HTMLElement>('.fw-tip');
+  const show = (el: Element, x: number, y: number) => {
+    if (!tip) return;
+    tip.textContent = el.getAttribute('data-tip');
+    tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    tip.style.left = `${Math.min(window.innerWidth - r.width - 8, Math.max(8, x + 14))}px`;
+    tip.style.top = `${Math.max(8, y - r.height - 12)}px`;
+  };
+  const hide = () => { if (tip) tip.hidden = true; };
+  document.querySelectorAll('.fw [data-tip]').forEach((el) => {
+    el.addEventListener('pointermove', (e) => show(el, (e as PointerEvent).clientX, (e as PointerEvent).clientY));
+    el.addEventListener('pointerleave', hide);
+    el.addEventListener('focus', () => { const b = el.getBoundingClientRect(); show(el, b.left + b.width / 2, b.top); });
+    el.addEventListener('blur', hide);
+  });
+
+  // Group filter for the table.
+  const chips = document.querySelectorAll<HTMLButtonElement>('.fw .chip');
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const g = chip.dataset.group;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    document.querySelectorAll<HTMLTableRowElement>('.fw-table tbody tr').forEach((tr) => { tr.hidden = g !== 'all' && tr.dataset.group !== g; });
+  }));
+</script>

@@ -9,7 +9,8 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     preact(),
-    sitemap({ filter: (page) => !page.includes('/console/') }),
+    // /frameworks/ stays out until its edition is published (the page is also noindex).
+    sitemap({ filter: (page) => !page.includes('/console/') && !page.includes('/frameworks/') }),
   ],
   build: { format: 'directory', inlineStylesheets: 'always' },
 });
