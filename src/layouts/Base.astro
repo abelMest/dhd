@@ -214,11 +214,15 @@ const siteLd = {
           <div>
             <a class="logo" href="/" aria-label="Digital Health Digest, home"><Logo /></a>
             <p style="margin-top:18px;max-width:40ch">{copy.footerAbout}</p>
+            <div class="footJoin">
+              <a class="btn sm" href={settings.substackUrl} rel="noopener"><T en="Subscribe free" fr="S’abonner gratuitement" /> <span class="arrow" aria-hidden="true">→</span></a>
+              {settings.subscribers > 0 && <span class="footCount"><b>{settings.subscribers.toLocaleString('en-GB')}</b> <T en="subscribers" fr="abonnés" /></span>}
+            </div>
           </div>
           <div>
             <h2 class="footHead"><T en="Read" fr="Lire" /></h2>
             <ul>
-              <li><a href="/start/"><T en="Start here: getting into digital health" fr="Commencer ici : se lancer dans la santé numérique" /></a></li>
+              <li><a href="/start/"><T en="Start here" fr="Commencer ici" /></a></li>
               <li><a href="/editions/"><T en="All editions" fr="Toutes les éditions" /></a></li>
               {TOPICS.slice(0, 4).map((t) => <li><a href={`/topics/${topicSlug(t)}/`}><T en={t} fr={topicFr(t)} /></a></li>)}
             </ul>
@@ -228,8 +232,15 @@ const siteLd = {
             <ul>
               <li><a href="/library/"><T en="Library" fr="Bibliothèque" /></a></li>
               <li><a href="/opportunities/"><T en="Opportunities" fr="Opportunités" /></a></li>
-              <li><a href="/contribute/"><T en="Write for the Digest" fr="Écrire pour le Digest" /></a></li>
+              <li><a href="/frameworks/"><T en="Frameworks dashboard" fr="Tableau de bord des cadres" /></a></li>
+              <li><a href="/search/"><T en="Search the archive" fr="Chercher dans les archives" /></a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="footHead"><T en="The Digest" fr="Le Digest" /></h2>
+            <ul>
               <li><a href="/about/"><T en="About and standards" fr="À propos et principes éditoriaux" /></a></li>
+              <li><a href="/contribute/"><T en="Write for the Digest" fr="Écrire pour le Digest" /></a></li>
               <li><a href="/partner/"><T en="Partner with us" fr="Devenir partenaire" /></a></li>
               <li><a href="/contact/"><T en="Contact us" fr="Nous contacter" /></a></li>
             </ul>

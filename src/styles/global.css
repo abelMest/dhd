@@ -480,14 +480,22 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 .footer { position: relative; background: var(--navy); color: var(--on-navy-2); padding: 72px 0 32px; font: 400 .95rem/1.6 var(--sans); overflow: hidden; }
 .footer .logo { color: var(--blue); }
 .footer .logo svg { height: 44px; }
-.footer .cols { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; }
+.footer .cols { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 32px; }
 .footer .footHead { font: 700 .74rem var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--on-navy); margin: 0 0 14px; }
 .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.footer a { color: var(--on-navy-2); text-decoration: none; transition: color .2s; }
-.footer a:hover { color: #fff; }
+/* :where keeps these as weak as plain `.footer a`, so the logo rules above still colour the logos. */
+.footer a:where(:not(.btn)) { color: var(--on-navy-2); text-decoration: none; transition: color .2s; }
+.footer a:where(:not(.btn)):hover { color: #fff; }
+/* Subscribe button under the footer blurb. cinema.css draws link underlines with a background on every footer link, so the button's fill is restated here. */
+.footer a.btn { background: var(--blue-deep); }
+.footer .footJoin { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; margin-top: 22px; }
+.footer .footCount { font-size: .88rem; }
+.footer .footCount b { color: var(--on-navy); font-weight: 700; }
+.motion-on .footer .cols.in > :nth-child(5) { transition-delay: .4s; }
 .footer .base { margin-top: 48px; padding-top: 22px; border-top: 1px solid color-mix(in srgb, #fff 12%, transparent); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: .86rem; }
 .footer .bigBeat { position: absolute; left: 0; right: 0; bottom: 40px; height: 96px; color: var(--blue); opacity: .22; pointer-events: none; }
-@media (max-width: 760px) { .footer .cols { grid-template-columns: 1fr 1fr; } .footer .cols > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 1080px) { .footer .cols { grid-template-columns: repeat(4, 1fr); } .footer .cols > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .footer .cols { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Reveal (motion.ts adds .motion to <html> only when motion is welcome) ---------- */
 .motion .hero-title .ln { animation: rise 1s var(--ease) both; }
