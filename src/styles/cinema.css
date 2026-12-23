@@ -160,6 +160,26 @@ html:not(.motion-on) .reelFrame img:first-child { opacity: 1; }
 .topicCard > a:hover .go { transform: translateX(4px); }
 .topicCard .tLatest { padding-right: 22px; }
 .topicCard .tLatest .ttl { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Topic colours: one accent per topic, on any card that carries data-topic (the topic's slug, set in
+   pages/index.astro). The colour itself is for edges and lines only. Small text uses --tc-text, the colour
+   mixed towards the ink so it passes AA on the card in both themes (--tc-mix in global.css). */
+[data-topic] { --tc: var(--blue); --tc-text: color-mix(in srgb, var(--tc) var(--tc-mix), var(--ink)); }
+[data-topic='systems-and-interoperability'] { --tc: #34c08b; }
+[data-topic='ai-and-data'] { --tc: #9d8ff0; }
+[data-topic='policy-and-financing'] { --tc: #f8b930; }
+[data-topic='public-health'] { --tc: #f08fb1; }
+[data-topic='health-workforce'] { --tc: #4fb0e6; }
+[data-topic='supply-chain-and-logistics'] { --tc: #f2705c; }
+.slide[data-topic] { border-top: 5px solid var(--tc); }
+.slide[data-topic]:hover, .slide[data-topic]:focus-visible { border-color: var(--tc); }
+.slide[data-topic] .sTopic { color: var(--tc-text); }
+.slide[data-topic]:hover .go { background: var(--tc); color: #071a29; }
+.topicCard[data-topic] > a { border-top: 5px solid var(--tc); }
+.topicCard[data-topic] > a:hover, .topicCard[data-topic] > a:focus-visible { border-color: var(--tc); }
+.topicCard[data-topic] svg.spark { color: var(--tc); }
+.topicCard[data-topic] .tc { color: var(--tc-text); background: color-mix(in srgb, var(--tc) 18%, transparent); }
+.topicCard[data-topic] .go { color: var(--tc-text); }
 @media (max-width: 600px) {
   .topicGrid { gap: 10px; }
   .topicCard > a { padding: 14px 16px 16px; gap: 6px; }

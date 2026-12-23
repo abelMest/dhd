@@ -297,7 +297,7 @@ const stats = [
       <!-- One card per topic: name, how many editions, how active it has been, and the latest edition, all at a glance. -->
       <ul class="topicGrid">
         {vitals.map(({ t, n, last, line }, i) => (
-          <li class="topicCard" data-reveal>
+          <li class="topicCard" data-topic={topicSlug(t)} data-reveal>
             <a href={`/topics/${topicSlug(t)}/`}>
               <span class="tcTop"><span class="tn num">{String(i + 1).padStart(2, '0')}</span><span class="tc"><T en={`${n} ${n === 1 ? 'edition' : 'editions'}`} fr={`${n} ${n === 1 ? 'édition' : 'éditions'}`} /></span></span>
               <span class="tt"><T en={t} fr={topicFr(t)} /></span>
@@ -328,7 +328,7 @@ const stats = [
         {carousel.map((a) => {
           const pic = a.image ? thumb(a.image, 420) : null;
           return (
-            <a class:list={['slide', { blank: !pic }]} href={`/editions/${a.id}/`}>
+            <a class:list={['slide', { blank: !pic }]} href={`/editions/${a.id}/`} data-topic={topicSlug(a.topic)}>
               <span class="sPic">
                 {pic && <img src={pic.src} srcset={pic.srcset} sizes="(max-width: 640px) 78vw, 340px" alt="" loading="lazy" decoding="async" draggable="false" />}
                 <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
