@@ -358,10 +358,10 @@ test('the history film is in the home reel and on Start here, and loads only whe
   page.on('request', (r) => { if (r.url().endsWith('.mp4')) mp4s.push(r.url()); });
   await page.goto('/');
   const reel = page.locator('[data-reel-video]');
-  await expect(reel).toHaveAttribute('poster', /digital-health-history-poster\.jpg/);
+  await expect(reel).toHaveAttribute('poster', /digital-health-history-v2-poster\.jpg/);
   await expect(page.locator('[data-reel-sound]')).toHaveAttribute('aria-pressed', 'false');
   expect(mp4s).toHaveLength(0); // nothing downloads until the reader scrolls to it
-  for (const f of ['digital-health-history-960.mp4', 'digital-health-history-1600.mp4', 'digital-health-history-poster.jpg']) {
+  for (const f of ['digital-health-history-v2-960.mp4', 'digital-health-history-v2-1600.mp4', 'digital-health-history-v2-poster.jpg']) {
     expect((await page.request.head(`/video/${f}`)).ok()).toBe(true);
   }
   await page.goto('/start/');
