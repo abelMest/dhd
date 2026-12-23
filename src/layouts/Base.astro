@@ -77,7 +77,10 @@ const siteLd = {
       primaryImageOfPage: { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 },
     },
     {
-      '@type': 'WebSite', '@id': `${siteUrl}#site`, name: SITE_NAME, url: siteUrl, inLanguage: 'en', publisher: { '@id': `${siteUrl}#org` },
+      // Google picks the name it shows above a search result from here. The alternates are its fallbacks,
+      // in order, if it will not use the main name; the bare address goes last.
+      '@type': 'WebSite', '@id': `${siteUrl}#site`, name: SITE_NAME, alternateName: ['DHD', new URL(siteUrl).hostname],
+      url: siteUrl, inLanguage: 'en', publisher: { '@id': `${siteUrl}#org` },
       potentialAction: { '@type': 'SearchAction', target: `${siteUrl}search/?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
     },
   ],
