@@ -40,7 +40,9 @@
 
   --display: 'League Spartan Variable', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --sans: var(--display);
+  /* Interface text (menus, buttons, labels, small card details) is Outfit: wider and rounder than League
+     Spartan, so it reads better small. Headlines, card titles and big numbers stay on --display. */
+  --sans: 'Outfit Variable', 'League Spartan Variable', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
 
   --measure: 68ch;
   --wrap: 1240px;

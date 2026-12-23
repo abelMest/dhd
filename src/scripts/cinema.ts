@@ -166,7 +166,16 @@ document.querySelectorAll<HTMLElement>('[data-giant]').forEach((h) => {
 document.querySelectorAll<HTMLElement>('[data-track]').forEach((track) => {
   const section = track.closest<HTMLElement>('.carousel');
   if (!section || !below(section)) return;
-  gsap.from(track.querySelectorAll('.slide'), { y: 30, opacity: 0, duration: 0.8, ease: EASE_OUT, stagger: 0.08, scrollTrigger: { trigger: section, start: 'top 80%', once: true } });
+  // The start and the end are both spelled out, and the inline styles come off when each card lands, so no card
+  // can be left sitting lower than its neighbours, and the stylesheet's hover lift works again afterwards.
+  const slides = track.querySelectorAll<HTMLElement>('.slide');
+  const settle = 'transform,opacity';
+  gsap.fromTo(slides, { y: 30, opacity: 0 }, {
+    y: 0, opacity: 1, duration: 0.8, ease: EASE_OUT, stagger: 0.08, overwrite: true, clearProps: settle,
+    scrollTrigger: { trigger: section, start: 'top 80%', once: true },
+    onComplete: () => gsap.set(slides, { clearProps: settle }),
+    onInterrupt: () => gsap.set(slides, { clearProps: settle }),
+  });
 });
 
 // ---------- Timeline board: phase bars fill and a playhead sweeps across as the section scrolls. ----------

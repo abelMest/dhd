@@ -7,9 +7,11 @@ import T from '../components/T.astro';
 import { NAV_FR, topicFr } from '../lib/i18n';
 import { loadSite, clip } from '../lib/data';
 import { TOPICS, topicSlug } from '../lib/taxonomy';
-// Preloading the two Latin font files stops the text reflowing when they arrive.
+// Preloading the three Latin font files stops the text reflowing when they arrive: Newsreader (reading text),
+// League Spartan (headlines) and Outfit (menus, buttons, labels).
 import serifUrl from '@fontsource/newsreader/files/newsreader-latin-400-normal.woff2?url';
 import sansUrl from '@fontsource-variable/league-spartan/files/league-spartan-latin-wght-normal.woff2?url';
+import uiUrl from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -105,6 +107,7 @@ const siteLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={uiUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -259,7 +262,6 @@ const siteLd = {
           <span>© {year} Digital Health Digest</span>
           <span><a href="/editorial-policy/"><T en="Editorial policy" fr="Politique éditoriale" /></a> · <a href="/terms/"><T en="Terms" fr="Conditions" /></a> · <a href="/privacy/"><T en="Privacy" fr="Confidentialité" /></a> · <a href="/console/"><T en="Editor sign-in" fr="Connexion éditeur" /></a></span>
         </div>
-        <a class="giantLogo" href="/" aria-label="Digital Health Digest, home"><Logo height={260} /></a>
       </div>
     </footer>
 
