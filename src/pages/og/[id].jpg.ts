@@ -17,6 +17,7 @@ export async function getStaticPaths() {
     { id: 'page-start', props: { kicker: 'Start here', title: 'Getting into digital health: a free guide', footer: 'For students, clinicians, technologists and policy staff', accent: '#2fd08a' } },
     { id: 'page-start-ai', props: { kicker: 'Start here: AI', title: 'Getting started with AI in health: a free guide', footer: 'For clinicians, students, tech people and policy staff', accent: '#9b7bff' } },
     { id: 'page-editions', props: { kicker: 'The archive', title: `Every edition, in full: ${n} and counting`, footer: 'Interoperability, AI, financing, workforce and more', accent: '#9b7bff' } },
+    { id: 'page-digital-health-os', props: { kicker: 'Series', title: 'Digital Health OS: nine modules, three layers', footer: 'A model for running a national digital health system', accent: '#2fa8ff' } },
     { id: 'page-library', props: { kicker: 'Knowledge library', title: 'Guides, standards and research for digital health', footer: 'Searchable by topic, type, country and audience', accent: '#22d3e0' } },
     { id: 'page-opportunities', props: { kicker: 'Opportunity board', title: 'Fellowships, grants and calls in digital health', footer: 'Every listing checked against its source', accent: '#ffb53d' } },
     { id: 'page-partner', props: { kicker: 'Partner with us', title: 'Reach the people building digital health in Africa', footer: [subs, `${n} editions`].filter(Boolean).join('  ·  '), accent: '#ff6f61' } },
