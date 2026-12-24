@@ -334,6 +334,18 @@ test('the Start here guide offers four paths that jump to their sections', async
   await expect(page.locator('header nav a[href="/start/"], .masthead a[href="/start/"]').first()).toBeAttached();
 });
 
+test('the AI guide offers four paths that jump to their sections, and Start here links to it', async ({ page }) => {
+  await page.goto('/start/ai/');
+  await expect(page.locator('h1')).toContainText(/getting started with ai in health/i);
+  await expect(page.locator('.pathCards a')).toHaveCount(4);
+  for (const id of ['clinicians-and-health-workers', 'students-and-early-career', 'data-and-tech-people', 'policy-and-programme-staff']) {
+    await expect(page.locator(`.prose h2#${id}`)).toHaveCount(1);
+  }
+  expect((await page.request.get('/og/page-start-ai.jpg')).ok()).toBe(true);
+  await page.goto('/start/');
+  await expect(page.locator('main a[href="/start/ai/"]')).toHaveCount(1);
+});
+
 test('readers can switch to French: interface and En bref lines, remembered across pages', async ({ page }) => {
   await page.goto('/editions/fhir-universal-language/');
   await expect(page.locator('.frLine:visible')).toHaveCount(0);

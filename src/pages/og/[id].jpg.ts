@@ -15,6 +15,7 @@ export async function getStaticPaths() {
   const pages: { id: string; props: OgInput }[] = [
     { id: 'default', props: { kicker: 'Ideas · Resources · Opportunities', title: 'Ideas that move digital health forward.', footer: [`${n} editions`, subs, 'digitalhealthdigest.africa'].filter(Boolean).join('  ·  '), accent: '#2fa8ff' } },
     { id: 'page-start', props: { kicker: 'Start here', title: 'Getting into digital health: a free guide', footer: 'For students, clinicians, technologists and policy staff', accent: '#2fd08a' } },
+    { id: 'page-start-ai', props: { kicker: 'Start here: AI', title: 'Getting started with AI in health: a free guide', footer: 'For clinicians, students, tech people and policy staff', accent: '#9b7bff' } },
     { id: 'page-editions', props: { kicker: 'The archive', title: `Every edition, in full: ${n} and counting`, footer: 'Interoperability, AI, financing, workforce and more', accent: '#9b7bff' } },
     { id: 'page-library', props: { kicker: 'Knowledge library', title: 'Guides, standards and research for digital health', footer: 'Searchable by topic, type, country and audience', accent: '#22d3e0' } },
     { id: 'page-opportunities', props: { kicker: 'Opportunity board', title: 'Fellowships, grants and calls in digital health', footer: 'Every listing checked against its source', accent: '#ffb53d' } },
